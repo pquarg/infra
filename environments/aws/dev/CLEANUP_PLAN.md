@@ -82,6 +82,6 @@ Reconcile any deliberately retained resources with the configuration before
 planning their recreation.
 
 If the backend is removed, follow the
-[backend creation procedure](docs/teardown.md#rebuild-after-deleting-the-backend)
+[backend creation procedure](docs/teardown.md#rebuild-after-teardown)
 before initializing the normal Terraform directories. Do not reuse nonempty
 state backups from deleted infrastructure as the state for a new deployment.

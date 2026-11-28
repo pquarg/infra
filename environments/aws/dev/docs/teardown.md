@@ -80,7 +80,7 @@ GitOps may remain paused. Retain private state/configuration/kubeconfig and
 credential backups until removal/recovery is verified. A Git revert does not
 restore remote state or a deleted database.
 
-## Rebuild after deleting the backend
+## Rebuild after teardown
 
 If the backend survived, initialize each root against its existing key and follow
 [the deployment walkthrough](https://github.com/pquarg/gitops/blob/main/docs/aws/deploy-from-scratch.md). Do not
@@ -103,5 +103,4 @@ local bootstrap handoff. Backend-disabled configuration checks cannot prove live
 removal/readiness. Never run a destroy as a validation check.
 
 See [Gateway API lifecycle](../../../../shared/gateway-api.md) for the Standard `v1.6.2` pin,
-controller CRD ownership, readiness and deletion ordering. AWS changes are
-configuration preparation for its first deployment; no AWS runtime was verified.
+controller CRD ownership, readiness and deletion ordering.

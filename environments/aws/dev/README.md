@@ -34,7 +34,9 @@ Install Terraform `1.17.x` (CI `1.17.1`), AWS CLI v2, kubectl, Python 3 and Node
 for tests, plus Helm 3 and kubeconform for manifest validation. Configure and authenticate the `aws-project` profile for the account
 and Region above. Verify the identity before provisioning. Create the protected
 state bucket using [backend setup](../../../docs/state.md#create-the-aws-state-backend)
-before planning the foundation stage.
+if you have verified it is absent. For a rebuild, check what survived using
+[teardown and rebuild](docs/teardown.md#rebuild-after-teardown) before planning
+the foundation stage.
 Prepare one ignored operator configuration:
 
 ```sh
@@ -136,5 +138,4 @@ Read [architecture](docs/architecture.md),
 [public access verification](https://github.com/pquarg/gitops/blob/main/docs/aws/public-access.md) before live work.
 
 See [Gateway API lifecycle](../../../shared/gateway-api.md) for the Standard `v1.6.2` pin,
-controller CRD ownership, readiness and deletion ordering. AWS changes are
-configuration preparation for its first deployment; no AWS runtime was verified.
+controller CRD ownership, readiness and deletion ordering.

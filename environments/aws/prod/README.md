@@ -22,9 +22,18 @@ chmod 600 environments/aws/prod/config/{account-id,operator.tfvars}
 ## Prepare the state backend
 
 The production bucket is named
-`deployment-project-prod-tfstate-<account-id>-eu-north-1`. Create it once using
+`deployment-project-prod-tfstate-<account-id>-eu-north-1`. After a teardown,
+check which resources, state and database backups remain in the production
+account. If the bucket survived, verify its ownership and inspect the
+`bootstrap/terraform.tfstate`, `prod/terraform.tfstate`,
+`prod/platform/terraform.tfstate` and `prod/edge/terraform.tfstate` keys.
+Reuse the authoritative production backend. If resources remain and their state
+is missing, follow [state recovery](../../../docs/state.md#recover-state-before-applying)
+before running new plans. Access errors leave the bucket or key status unknown.
+
+If you verify the bucket is absent and resolve any missing state, create it using
 the versioned, encrypted, public-access-blocked configuration in
-`bootstrap/aws-prod`. For the first run, use a private directory outside Git
+`bootstrap/aws-prod`. For bucket creation, use a private directory outside Git
 containing `main.tf`, `state.tf`, and `.terraform.lock.hcl` from that root.
 Omit `backend.tf` initially so Terraform can use local state while creating
 the bucket. Set `TF_VAR_production_account_id` to the verified account ID and
