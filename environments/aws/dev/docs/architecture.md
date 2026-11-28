@@ -35,8 +35,8 @@ CloudFront origin-facing prefix list and sends app/check traffic to port 8000.
 S3 access logs are private/encrypted with 14-day expiry and omit query strings,
 cookies, authorization, referer and viewer IPs. Global-service log delivery stays
 explicitly in `us-east-1`; regional resources stay `eu-north-1`. EKS logs retain
-seven-day expiry. This lab keeps one app replica, a single-AZ DB and shared NAT;
-review availability, security and version changes through the owning stage plan.
+seven-day expiry. This deployment uses one app replica, a single-AZ DB and shared
+NAT. Review availability, security and version changes through the owning stage plan.
 
 ## Stage interfaces and state
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remove this learning deployment, recovery data and logs; optionally its backend.
+"""Remove this deployment, recovery data and logs. The backend is optional.
 
 Only Python's standard library is used. Run --help before use. AWS deletion is
 intentionally not part of the test suite; subprocesses are replaced by fakes.

@@ -69,8 +69,8 @@ module "eks" {
       max_size     = 2
       desired_size = 2
 
-      # Standard mode throttles CPU after credits run out rather than
-      # charging for surplus CPU credits. Suitable for this small lab.
+      # Standard mode throttles CPU after credits run out and avoids
+      # charges for surplus CPU credits.
       credit_specification = {
         cpu_credits = "standard"
       }

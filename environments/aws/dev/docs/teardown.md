@@ -1,9 +1,9 @@
 # AWS teardown and rebuild
 
 Destructive work requires a separately chosen scope. No teardown is a validation
-check. The staged command intentionally deletes runtime resources, **all this
-lab database's snapshots/backups**, and CloudFront access logs. It retains the
-state backend by default. For data/log retention use the
+check. The staged command intentionally deletes runtime resources, **all snapshots
+and backups of the deployment database**, and CloudFront access logs. It retains
+the state backend by default. For data/log retention use the
 [manual deployment runbook](https://github.com/pquarg/gitops/blob/main/docs/aws/teardown.md) instead.
 
 ```sh
@@ -51,7 +51,7 @@ The order is enforced across state boundaries:
    and verify the backend. Never destroy a bucket from the S3 state stored in it.
 
 The command retains recorded Argo CD replica counts for interrupted recovery.
-It does not remove shared service-linked roles or resources outside this lab.
+It does not remove shared service-linked roles or resources outside this deployment.
 Unexpected references/finalizers or AWS constraints stop the run for inspection;
 they are not bypassed by broad deletion. S3 locks protect operations, and a local
 command lock prevents two invocations in this checkout. Freeze other applies.

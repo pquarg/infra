@@ -56,18 +56,18 @@ resource "aws_db_instance" "postgres" {
   publicly_accessible    = false
   multi_az               = false
 
-  # Use a one-day recovery window for this Free-plan learning environment.
+  # Use a one-day recovery window for this Free-plan environment.
   # The first create attempt with seven days was rejected by RDS.
   backup_retention_period = 1
   backup_window           = "02:00-03:00"
   maintenance_window      = "sun:03:30-sun:04:30"
   copy_tags_to_snapshot   = true
 
-  # Keep the lab reproducible; review minor upgrades through Terraform.
+  # Review minor upgrades through Terraform to keep the deployment reproducible.
   auto_minor_version_upgrade  = false
   allow_major_version_upgrade = false
 
-  # Restore deletion safeguards for a future rebuild; the prior lab is destroyed.
+  # Restore deletion safeguards for a future rebuild after the prior teardown.
   deletion_protection       = true
   skip_final_snapshot       = false
   final_snapshot_identifier = "deployment-project-dev-postgres-final"

@@ -11,7 +11,8 @@ and Terraform states exist, and choose what data to retain.
 ## Choose a removal procedure
 
 Use [single-command complete removal](docs/teardown.md) to delete the deployment,
-including **all this lab database's snapshots/backups and access logs**.
+including **all snapshots and backups of the deployment database, and
+CloudFront access logs**.
 The state backend is retained by default:
 
 ```sh
