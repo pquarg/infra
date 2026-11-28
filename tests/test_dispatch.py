@@ -20,7 +20,8 @@ class DispatchTests(unittest.TestCase):
         (self.root / 'tests/dispatch.sh').write_text('exit 0\n')
         self.local = self.root / 'environments/local'
         self.aws = self.root / 'environments/aws/dev'
-        for target in (self.local, self.aws):
+        self.prod = self.root / 'environments/aws/prod'
+        for target in (self.local, self.aws, self.prod):
             (target / 'scripts').mkdir(parents=True)
             for script in (REPOSITORY / target.relative_to(self.root) / 'scripts').glob('*.sh'):
                 shutil.copy2(script, target / 'scripts' / script.name)
@@ -57,7 +58,9 @@ if name == 'terraform':
     if 'output' in args: print('kind-other' if case == 'state' else 'kind-deployment')
     if 'state list' in args and 'local' in args: print('helm_release.argocd\\nhelm_release.traefik')
 if name == 'aws':
-    if 'get-caller-identity' in args: print('wrong' if case == 'account' else '245361883993')
+    if 'get-caller-identity' in args:
+        production = 'aws-project-prod' in args
+        print('wrong' if case == 'account' else '123456789012' if production else '245361883993')
     if 'describe-cluster' in args: print('https://eks.example')
     if 'list-pod-identity-associations' in args: print('association')
     if 'describe-load-balancers' in args: print('arn:alb')
@@ -137,7 +140,7 @@ if name == 'aws':
             self.assertNotIn('["terraform"', calls)
 
     def test_validation_dispatches_only_requested_environments(self):
-        for environment, target in (('local', self.local), ('aws/dev', self.aws)):
+        for environment, target in (('local', self.local), ('aws/dev', self.aws), ('aws/prod', self.prod)):
             self.log.write_text('')
             result, calls = self.run_command('--environment', environment, script='validate.sh')
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -145,11 +148,29 @@ if name == 'aws':
         self.log.write_text('')
         result, calls = self.run_command('--all', script='validate.sh')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(len(calls.splitlines()), 2)
+        self.assertEqual(len(calls.splitlines()), 3)
         self.log.write_text('')
         result, calls = self.run_command('--all', '--environment', 'local', script='validate.sh')
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(calls, '')
+
+    def test_production_requires_its_own_account_and_backend(self):
+        config = self.prod / 'config'
+        config.mkdir()
+        account = config / 'account-id'
+        account.write_text('245361883993\n')
+        (config / 'operator.tfvars').touch()
+        result, calls = self.run_command('--environment', 'aws/prod', '--stage', 'foundation')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(calls, '')
+        account.write_text('123456789012\n')
+        result, calls = self.run_command('--environment', 'aws/prod', '--stage', 'foundation')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('deployment-project-prod-tfstate-123456789012-eu-north-1', result.stdout)
+        self.assertIn('aws-project-prod', calls)
+        self.assertIn(str(self.prod / 'foundation'), calls)
+        self.assertNotIn(str(self.aws), calls)
+        self.assertNotIn('"apply"', calls)
 
     def test_backend_contracts_and_local_provider_isolation(self):
         for stage, key in (('foundation', 'dev/terraform.tfstate'),
@@ -157,6 +178,10 @@ if name == 'aws':
             backend = (REPOSITORY / 'environments/aws/dev' / stage / 'backend.tf').read_text()
             self.assertIn('"' + key + '"', backend)
             self.assertIn('allowed_account_ids = ["245361883993"]', backend)
+            production = (REPOSITORY / 'environments/aws/prod' / stage / 'backend.tf').read_text()
+            self.assertIn('"' + key.replace('dev/', 'prod/') + '"', production)
+            self.assertIn('"aws-project-prod"', production)
+            self.assertNotIn('245361883993', production)
         self.assertIn('"bootstrap/terraform.tfstate"', (REPOSITORY / 'bootstrap/aws/backend.tf').read_text())
         local = '\n'.join(p.read_text() for p in (REPOSITORY / 'environments/local/platform').glob('*.tf'))
         self.assertNotIn('hashicorp/aws', local)

@@ -19,3 +19,6 @@ crash.*.log
 .teardown/
 .handoff/
 __pycache__/
+
+/environments/aws/prod/config/account-id
+/bootstrap/aws-prod/backend.local.hcl

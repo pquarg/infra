@@ -1,4 +1,4 @@
-# AWS infrastructure
+# AWS staging infrastructure
 
 This environment owns the AWS foundation, shared Kubernetes platform
 and CloudFront edge for `gitops`. Account `245361883993`, profile `aws-project`,
@@ -22,7 +22,8 @@ Provider locks and module/chart/image pins are committed. Run Terraform from
 the owning stage directory; the repository root contains no Terraform configuration.
 
 Run commands here from `infra/environments/aws/dev` unless stated otherwise.
-The public repository interface requires `--environment aws/dev`; the helpers
+The public repository interface requires `--environment aws/dev`. GitOps staging
+tracks `dev`. The helpers
 here are scoped to this target.
 
 ## Setup and changes

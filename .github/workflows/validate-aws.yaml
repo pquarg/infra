@@ -9,6 +9,10 @@ jobs:
   validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [aws/dev, aws/prod]
     steps:
       - uses: actions/checkout@v6
       - uses: hashicorp/setup-terraform@v3
@@ -17,4 +21,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - run: ./scripts/validate.sh --environment aws/dev
+      - run: ./scripts/validate.sh --environment "${{ matrix.target }}"

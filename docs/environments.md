@@ -25,10 +25,12 @@ project `deployment-project-local-db` and external volume
 `deployment-project-myfastapiapp-postgres`. Password files and database backups
 live outside the checkout. Keep their identities stable during maintenance.
 
-GitOps selects `--environment local|aws`; its `aws` maps to this
-repository's `aws/dev`.
+GitOps selects `--environment local|aws|prod`. Its `aws` target maps to
+`aws/dev` and follows GitOps `dev`. Its `prod` target follows GitOps `main`
+and maps to [`aws/prod`](../environments/aws/prod/README.md). Production uses a
+dedicated AWS account, profile, state bucket, EKS cluster, RDS database and edge.
 
-The registration chain is `bootstrap` → `apps` → `<app>` in both clusters.
+The registration chain is `bootstrap` → `apps` → `<app>` in every cluster.
 Each Application selects only its environment's overlay from GitOps Git.
 
 Every new target needs independent roots, state, credentials, identity checks
